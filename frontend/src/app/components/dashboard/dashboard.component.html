@@ -1,0 +1,175 @@
+<!-- Main Dashboard Layout - Full Height Container -->
+<div class="dashboard-container">
+
+  <!-- Navbar - Fixed Height -->
+  <nav class="dashboard-navbar">
+    <div class="navbar-left">
+      <lucide-icon [img]="Truck" class="w-8 h-8 text-blue-500"></lucide-icon>
+      <h1 class="text-xl font-bold text-white">LogiStream</h1>
+      <span class="text-gray-400 text-sm">Real-Time Logistics Intelligence</span>
+    </div>
+
+    <div class="navbar-right">
+      <!-- Connection Status -->
+      <div class="status-badge">
+        @if (streamStatus.connected) {
+        <lucide-icon [img]="Wifi" class="w-5 h-5 text-green-500"></lucide-icon>
+        <span class="text-sm text-green-500">Connected</span>
+        } @else {
+        <lucide-icon [img]="WifiOff" class="w-5 h-5 text-red-500"></lucide-icon>
+        <span class="text-sm text-red-500">Disconnected</span>
+        }
+      </div>
+
+      <!-- Vehicle Count -->
+      <div class="vehicle-count">
+        <lucide-icon [img]="Activity" class="w-4 h-4 text-blue-400"></lucide-icon>
+        <span class="text-sm text-white">{{ streamStatus.vehicleCount }} vehicles</span>
+      </div>
+
+      <!-- Simulate Critical Button -->
+      <button (click)="simulateCriticalScenario()" class="simulate-button">
+        <lucide-icon [img]="Zap" class="w-4 h-4"></lucide-icon>
+        <span>Simulate Critical Scenario</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content - Split View -->
+  <div class="main-content">
+
+    <!-- Left Panel: Map -->
+    <div class="map-panel">
+      <div #mapContainer class="map-wrapper"></div>
+
+      <!-- Map Legend -->
+      <div class="map-legend">
+        <h4>Legend</h4>
+        <div class="legend-item">
+          <div class="legend-dot bg-green-500"></div>
+          <span>Normal</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot bg-yellow-500"></div>
+          <span>Delayed</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot bg-red-500 animate-pulse"></div>
+          <span>Critical</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Intelligence -->
+    <div class="intelligence-panel">
+
+      <!-- AI Critical Alert Box -->
+      @if (criticalAlerts.length > 0) {
+      <div class="alert-box">
+        <div class="alert-header">
+          <lucide-icon [img]="AlertTriangle" class="w-6 h-6 text-red-500"></lucide-icon>
+          <h2>AI CRITICAL ALERT</h2>
+        </div>
+
+        @for (alert of criticalAlerts; track alert.vehicle_id) {
+        <div class="alert-card">
+          <div class="alert-title">
+            <span class="font-bold text-white">{{ alert.callsign || alert.vehicle_id }}</span>
+            <span class="text-xs text-red-300">{{ formatTime(alert.timestamp) }}</span>
+          </div>
+          <p class="alert-message">
+            {{ alert.ai_recommendation }}
+          </p>
+          <div class="alert-meta">
+            <span>{{ getWeatherIcon(alert.weather_code) }} {{ alert.weather_description }}</span>
+            <span>⏱️ {{ alert.delay }} min delay</span>
+          </div>
+        </div>
+        }
+
+        <button (click)="clearAlerts()" class="clear-button">
+          Clear Alerts
+        </button>
+      </div>
+      }
+
+      <!-- Live Feed Header -->
+      <div class="feed-header">
+        <h2>
+          <lucide-icon [img]="Activity" class="w-5 h-5 text-blue-400"></lucide-icon>
+          <span>Live Vehicle Feed</span>
+        </h2>
+        @if (streamStatus.lastUpdate) {
+        <p class="text-xs text-gray-400">
+          Last update: {{ formatTime(streamStatus.lastUpdate.toISOString()) }}
+        </p>
+        }
+      </div>
+
+      <!-- Vehicle List -->
+      <div class="vehicle-list">
+        @if (vehicles.length === 0) {
+        <div class="empty-state">
+          <lucide-icon [img]="Truck" class="w-12 h-12 text-gray-600"></lucide-icon>
+          <p>Waiting for vehicle data...</p>
+          <p class="text-sm text-gray-500">
+            @if (!streamStatus.connected) {
+            Connecting to stream...
+            } @else {
+            Stream connected, awaiting data
+            }
+          </p>
+        </div>
+        } @else {
+        @for (vehicle of vehicles; track vehicle.vehicle_id) {
+        <div class="vehicle-card" [class.vehicle-normal]="vehicle.delay === 0 && !vehicle.ai_recommendation"
+          [class.vehicle-delayed]="vehicle.delay > 0 && !vehicle.ai_recommendation"
+          [class.vehicle-critical]="vehicle.ai_recommendation">
+          <div class="vehicle-header">
+            <div class="vehicle-info">
+              <lucide-icon [img]="Truck" class="w-4 h-4"></lucide-icon>
+              <span class="font-medium text-white">{{ vehicle.callsign || vehicle.vehicle_id }}</span>
+            </div>
+            <span class="text-xs text-gray-400">{{ formatTime(vehicle.timestamp) }}</span>
+          </div>
+
+          <div class="vehicle-details">
+            <div class="detail-item">
+              <lucide-icon [img]="Clock" class="w-3 h-3"></lucide-icon>
+              <span>{{ vehicle.delay }} min delay</span>
+            </div>
+            <div class="detail-item">
+              <span>{{ getWeatherIcon(vehicle.weather_code) }}</span>
+              <span>{{ vehicle.weather_description || 'Clear' }}</span>
+            </div>
+            @if (vehicle.velocity) {
+            <div class="detail-item">
+              <lucide-icon [img]="Activity" class="w-3 h-3"></lucide-icon>
+              <span>{{ vehicle.velocity | number:'1.0-0' }} km/h</span>
+            </div>
+            }
+            <div class="detail-item">
+              <lucide-icon [img]="MapPin" class="w-3 h-3"></lucide-icon>
+              <span>{{ vehicle.latitude.toFixed(2) }}, {{ vehicle.longitude.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          @if (vehicle.ai_recommendation) {
+          <div class="vehicle-alert">
+            <lucide-icon [img]="AlertTriangle" class="w-3 h-3"></lucide-icon>
+            {{ vehicle.ai_recommendation }}
+          </div>
+          }
+        </div>
+        }
+        }
+      </div>
+
+      <!-- Footer Status -->
+      <div class="panel-footer">
+        <span>{{ vehicles.length }} vehicles tracked</span>
+        <span>{{ criticalAlerts.length }} active alerts</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+# ===== Maven Build =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ===== IDE Files =====
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# ===== OS Files =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Maven Wrapper =====
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Environment =====
+.env
+.env.local
+application-local.yml
+application-local.properties
+
+# ===== Misc =====
+*.bak
+*.tmp

@@ -1,0 +1,27 @@
+# ===== Service-Specific =====
+# Each service has its own .gitignore
+# This root .gitignore is for project-wide ignores
+
+# ===== IDE Files =====
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== OS Files =====
+.DS_Store
+Thumbs.db
+
+# ===== Maven (downloaded for build) =====
+apache-maven-*/
+maven.zip
+
+# ===== Docker =====
+docker-compose.override.yml
+
+# ===== Logs =====
+*.log
+
+# ===== Environment =====
+.env
+.env.local

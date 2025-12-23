@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: logistream-backend
+  
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
+# External API Configuration
+external-apis:
+  opensky:
+    base-url: https://opensky-network.org/api
+    daily-quota: 4000
+  open-meteo:
+    base-url: https://api.open-meteo.com/v1
+    daily-quota: 10000
+
+# AI Service Configuration
+ai-service:
+  url: http://localhost:8000
+  predict-endpoint: /predict
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  timelimiter:
+    instances:
+      aiService:
+        timeoutDuration: 10s
+        cancelRunningFuture: true
+
+# Scheduling Configuration
+scheduling:
+  enabled: true
+  pipeline-interval: 60000  # 1 minute in milliseconds
+
+# Logging
+logging:
+  level:
+    com.logistream: DEBUG
+    io.github.resilience4j: DEBUG
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers
+  health:
+    circuitbreakers:
+      enabled: true

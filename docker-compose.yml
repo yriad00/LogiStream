@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # Redis for caching and quota management
+  redis:
+    image: redis:7-alpine
+    container_name: logistream-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Spring WebFlux Backend (optional - for containerized deployment)
+  # backend:
+  #   build: ./backend
+  #   container_name: logistream-backend
+  #   ports:
+  #     - "8080:8080"
+  #   environment:
+  #     - SPRING_DATA_REDIS_HOST=redis
+  #     - AI_SERVICE_URL=http://ai-service:8000
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #     ai-service:
+  #       condition: service_started
+  #   restart: unless-stopped
+
+  # Python AI Service (optional - for containerized deployment)
+  # ai-service:
+  #   build: ./ai-service
+  #   container_name: logistream-ai
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     - GEMINI_API_KEY=${GEMINI_API_KEY}
+  #   restart: unless-stopped
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: logistream-network
